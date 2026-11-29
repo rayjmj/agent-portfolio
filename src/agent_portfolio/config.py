@@ -3,6 +3,8 @@
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+DEV_SESSION_SECRET = "dev-only-change-me"
+
 
 class Settings(BaseSettings):
     """字段名自动映射到同名大写环境变量，例如 openai_api_key ← OPENAI_API_KEY。"""
@@ -35,6 +37,11 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8000
 
+    # 认证：本地开发默认不强制登录，生产置 AUTH_REQUIRED=true
+    session_secret: SecretStr = SecretStr(DEV_SESSION_SECRET)
+    cookie_secure: bool = False
+    auth_required: bool = False
+
     @property
     def database_dsn(self) -> str | None:
         """供 psycopg 使用的连接串；未配置时返回 None。"""
@@ -46,6 +53,13 @@ class Settings(BaseSettings):
             raise ValueError(
                 "REQUIRE_DATABASE=true 但未配置 DATABASE_URL："
                 "会话记忆会静默失效，请补齐配置"
+            )
+        if (
+            self.auth_required
+            and self.session_secret.get_secret_value() == DEV_SESSION_SECRET
+        ):
+            raise ValueError(
+                "AUTH_REQUIRED=true 时必须配置 SESSION_SECRET，不能使用开发默认值"
             )
         return self
 
