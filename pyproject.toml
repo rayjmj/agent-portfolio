@@ -8,19 +8,23 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "chromadb>=1.5.9",
     "fastapi>=0.165.0",
     "langchain>=1.5.2",
     "langchain-community>=0.4.2",
     "langchain-openai>=1.8.5",
+    "langchain-qdrant>=1.2.0",
     "langgraph>=1.2.24",
+    "langgraph-checkpoint-postgres>=3.2.1",
     "openai>=3.60.0",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
     "python-dotenv>=1.2.4",
+    "qdrant-client>=1.15.1",
     "uvicorn[standard]>=0.54.0",
 ]
 
 [project.scripts]
-agent-portfolio = "agent_portfolio:main"
+agent-portfolio = "agent_portfolio.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

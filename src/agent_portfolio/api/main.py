@@ -1,17 +1,14 @@
-from dotenv import load_dotenv
-
-load_dotenv()  # 必须在导入 graph 之前：graph 模块级会读取 OPENAI_API_KEY
-
 from fastapi import FastAPI
 from pydantic import BaseModel
 from langchain_core.messages import HumanMessage
 
-from src.agent.graph import graph
+from agent_portfolio.agent.graph import graph
 
 app = FastAPI(title="Agent Portfolio API")
 
 class RunRequest(BaseModel):
     question: str
+    session_id: str = "default"
 
 @app.get("/health")
 def health():
@@ -27,7 +24,8 @@ def run_agent(req: RunRequest):
     final_answer = ""
 
     # 使用 stream 模式执行，这样能拿到每一步的节点名字
-    for event in graph.stream(inputs):
+    config = {"configurable": {"thread_id": req.session_id}}
+    for event in graph.stream(inputs, config=config):
         for node_name, state in event.items():
             # 记录轨迹
             trace.append({"node": node_name, "status": "completed"})

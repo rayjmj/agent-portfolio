@@ -35,7 +35,7 @@ export default function Home() {
         <div className="mt-4">
           <h3 className="font-bold mb-2">Agent 执行轨迹：</h3>
           <ul className="list-disc pl-5">
-            {JSON.parse(result).trace.map((t: any, i: number) => (
+            {JSON.parse(result).trace.map((t: { node: string }, i: number) => (
               <li key={i} className="text-sm text-gray-700">
                 节点 <strong>{t.node}</strong> 执行完毕
               </li>

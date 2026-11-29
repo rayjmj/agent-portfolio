@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Hello from agent-portfolio!")
+"""Agent Portfolio：LangGraph 智能体 + FastAPI 服务。"""
+
+__version__ = "0.1.0"

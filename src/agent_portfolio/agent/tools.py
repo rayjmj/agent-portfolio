@@ -3,8 +3,14 @@ from langchain_core.tools import tool
 @tool
 def search_knowledge_base(query: str) -> str:
     """当你需要查询公司内部文档或财报资料时，使用这个工具。"""
-    # 这里先用假数据返回，后面你再接 ChromaDB
-    return "2023年Q3的营收是 1000 万，成本是 600 万。"
+    from agent_portfolio.rag.store import search
+
+    documents = search(query, k=4)
+    if not documents:
+        return "知识库中没有找到相关内容，请确认文档是否已入库。"
+    return "\n\n".join(
+        f"[{index}] {doc.page_content}" for index, doc in enumerate(documents, 1)
+    )
 
 @tool
 def calculator(expression: str) -> str:
