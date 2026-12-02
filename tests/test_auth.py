@@ -16,7 +16,7 @@ class FakeGraph:
     def __init__(self) -> None:
         self.calls: list[dict] = []
 
-    def stream(self, inputs, config=None):
+    async def astream(self, inputs, config=None):
         self.calls.append({"inputs": inputs, "config": config})
         yield {"agent": {"messages": [_FakeMessage("好")]}}
 
@@ -29,7 +29,12 @@ class _FakeMessage:
 @pytest.fixture
 def client(monkeypatch):
     fake = FakeGraph()
-    monkeypatch.setattr(api, "graph", fake)
+
+    async def fake_get_graph():
+        return fake
+
+    # /run 现在通过 get_graph() 按需编译图（含 MCP 发现），测试里整体替换
+    monkeypatch.setattr(api, "get_graph", fake_get_graph)
     monkeypatch.setattr(settings, "auth_required", False)
     with TestClient(api.app) as c:
         c.fake_graph = fake

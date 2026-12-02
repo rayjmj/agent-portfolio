@@ -6,6 +6,15 @@ dist/
 wheels/
 *.egg-info
 
+# Test / type-checker caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE 本地配置（含 SDK 路径、插件状态等，因人而异）
+.idea/
+.vscode/
+
 # macOS
 .DS_Store
 

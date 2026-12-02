@@ -71,6 +71,17 @@ agent-portfolio/
 ├── src/agent_portfolio/
 │   ├── config.py               ← 配置中心（含 SESSION_SECRET / AUTH_REQUIRED）
 │   ├── cli.py                  ← 加 seed / ingest / eval 子命令
+│   ├── prompts/                ← ✅ 运行时提示词（节点渲染后作为 SystemMessage 发给模型）
+│   │   ├── system.md           ← 主 System Message（变量：company_name / current_date / tool_names）
+│   │   ├── router.md           ← 意图路由（变量：question / history）
+│   │   └── __init__.py         ← LangChain 模板加载与渲染
+│   ├── skills/                 ← ✅ 运行时技能（@tool，经 function calling 调用）
+│   │   ├── __init__.py         ← 注册表 LOCAL_SKILLS + aget_skills()（含 MCP 合并）
+│   │   ├── knowledge_base.py   ← search_knowledge_base
+│   │   └── calculator.py       ← calculator
+│   ├── mcp/                    ← ✅ MCP 接入（.mcp.json → LangChain 工具）
+│   │   ├── config.py           ← 兼容 Claude Code / Cline / JetBrains 写法
+│   │   └── client.py           ← 按需连接、单服务超时降级、工具打来源标记
 │   ├── auth/                   ← ✅ 已落地：身份与授权
 │   │   ├── models.py           ← User(id, name, role)
 │   │   ├── users.py            ← 演示用户表（Phase 1 迁移到 Postgres）
@@ -120,8 +131,8 @@ agent-portfolio/
 
 | 天 | 任务 | 产出 |
 |---|---|---|
-| D1（3h） | 需求收敛：20 条真实问法、5 类意图定义；仓库结构落地 | `docs/requirements.md`、空目录骨架 |
-| D2（4h） | Postgres 业务表：`users / products / orders / order_items / shipments / tickets`；`seed.py` 造 3 个用户（2 客服 + 1 分析师）+ 30 SKU + 20 订单 | `uv run python -m agent_portfolio.db.seed` 可重复执行 |
+| D1（3h） | ✅ **已完成**：20 条真实问法 + 5 类意图 + 边界清单 | `docs/requirements.md` |
+| D2（4h） | ✅ **已完成**：6 张业务表 + 确定性造数（3 用户 / 30 SKU / 20 订单 / 40 订单项 / 17 物流 / 3 工单），可重复执行 | `agent-portfolio seed`；`db/{schema,connection,seed}.py` |
 | D3（3h） | Qdrant 多集合：`products_text`、`policies`；政策按**条**切块，metadata 带 `doc_id / effective_from / category` | `ingest_products()` / `ingest_policies()` 跑通 |
 | D4（4h） | 工具 1~3：`search_products`（结构化过滤 + 向量召回）、`get_orders`、`get_refund_status` | 工具层 + pydantic 参数校验 |
 | D5（3h） | 工具 4~5：`ask_policy`（返回 citations）、`create_after_sale_ticket`（幂等键） | 全部 5 个工具可用 |
@@ -216,7 +227,7 @@ Week 3 结束若 P1 未完成，把时间全给「评测报告 + README」，因
 | 现有文件 | 改造方式 |
 |---|---|
 | `agent/graph.py` | 保留 checkpointer 逻辑，加 router + 子图 |
-| `agent/tools.py` | `search_knowledge_base` → `policy.ask_policy`；`calculator` → 安全 AST（价格计算） |
+| `agent/tools.py` | 已迁移到 `skills/`（`@tool` + function calling；注册表 `ALL_SKILLS`）。`search_knowledge_base` → `policy.ask_policy`；`calculator` → 安全 AST（价格计算） |
 | `rag/store.py` | 扩成多 collection，`search()` 加 `metadata_filter` 参数 |
 | `rag/ingest.py` | 拆成 `ingest_products()` / `ingest_policies()` |
 | `config.py` | 加 `rerank_model / top_k / max_turns / require_approval` 等字段 |

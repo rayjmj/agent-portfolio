@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from langchain_core.messages import HumanMessage
 from starlette.middleware.sessions import SessionMiddleware
 
-from agent_portfolio.agent.graph import graph
+from agent_portfolio.agent.graph import get_graph
 from agent_portfolio.auth import User, build_thread_id, current_user, require_role
 from agent_portfolio.auth.users import get_user
 from agent_portfolio.config import settings
@@ -52,7 +52,10 @@ def me(user: User = Depends(current_user)):
 
 
 @app.post("/run")
-def run_agent(req: RunRequest, user: User = Depends(require_role("customer"))):
+async def run_agent(req: RunRequest, user: User = Depends(require_role("customer"))):
+    # 首次请求时按需编译：本地技能 + .mcp.json 里启用的 MCP 工具
+    graph = await get_graph()
+
     # 初始状态
     inputs = {"messages": [HumanMessage(content=req.question)]}
 
@@ -65,7 +68,7 @@ def run_agent(req: RunRequest, user: User = Depends(require_role("customer"))):
             "thread_id": build_thread_id(user, "customer", req.session_id)
         }
     }
-    for event in graph.stream(inputs, config=config):
+    async for event in graph.astream(inputs, config=config):
         for node_name, state in event.items():
             # 记录轨迹
             trace.append({"node": node_name, "status": "completed"})
